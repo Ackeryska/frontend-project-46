@@ -1,25 +1,18 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import parse from './parsers.js';
-import buildDiff from './buildDiff.js';
-import formatDiff from './formatters/index.js';
+import formatStylish from './stylish.js';
+import formatPlain from './plain.js';
+import formatJson from './json.js';
 
-const resolvePath = (filepath) => path.resolve(process.cwd(), filepath);
-
-const getFormat = (filepath) => path.extname(filepath).slice(1).toLowerCase();
-
-const readFileData = (filepath) => {
-  const fullPath = resolvePath(filepath);
-  const content = readFileSync(fullPath, 'utf-8');
-  const format = getFormat(fullPath);
-  return parse(content, format);
+const formatDiff = (diff, formatName = 'stylish') => {
+  switch (formatName) {
+    case 'stylish':
+      return formatStylish(diff);
+    case 'plain':
+      return formatPlain(diff);
+    case 'json':
+      return formatJson(diff);
+    default:
+      throw new Error(`Unsupported format: ${formatName}`);
+  }
 };
 
-const genDiff = (filepath1, filepath2, formatName = 'stylish') => {
-  const data1 = readFileData(filepath1);
-  const data2 = readFileData(filepath2);
-  const diff = buildDiff(data1, data2);
-  return formatDiff(diff, formatName);
-};
-
-export default genDiff;
+export default formatDiff;
