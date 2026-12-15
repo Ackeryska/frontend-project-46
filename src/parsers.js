@@ -1,4 +1,4 @@
-import * as yaml from 'js-yaml';
+import { JSON_SCHEMA, load } from 'js-yaml';
 
 const parse = (data, format) => {
   switch (format) {
@@ -6,7 +6,7 @@ const parse = (data, format) => {
       return JSON.parse(data);
     case 'yml':
     case 'yaml':
-      return yaml.load(data);
+      return load(data, { schema: JSON_SCHEMA });
     default:
       throw new Error(`Unsupported format: ${format}`);
   }

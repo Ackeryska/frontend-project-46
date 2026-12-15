@@ -3,13 +3,23 @@ const leftShift = 2;
 
 const getIndent = (depth, shift = 0) => ' '.repeat(depth * spacesCount - shift);
 
-const isPlainObject = (value) => (
+const isRecord = (value) => (
   typeof value === 'object' && value !== null && !Array.isArray(value)
 );
 
+const formatPrimitive = (value) => {
+  if (value === null) {
+    return 'null';
+  }
+  if (typeof value === 'string') {
+    return value;
+  }
+  return `${value}`;
+};
+
 const stringify = (value, depth) => {
-  if (!isPlainObject(value)) {
-    return String(value);
+  if (!isRecord(value)) {
+    return formatPrimitive(value);
   }
 
   const lines = Object.entries(value).map(
