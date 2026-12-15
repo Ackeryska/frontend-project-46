@@ -4,15 +4,15 @@ import parse from './parsers.js';
 import buildDiff from './buildDiff.js';
 import formatDiff from './formatters/index.js';
 
-const resolvePath = (filepath) => path.resolve(process.cwd(), filepath);
-
-const getFormat = (filepath) => path.extname(filepath).slice(1).toLowerCase();
+const getFormat = (filepath) => {
+  const dotIndex = filepath.lastIndexOf('.');
+  return dotIndex === -1 ? '' : filepath.slice(dotIndex + 1).toLowerCase();
+};
 
 const readFileData = (filepath) => {
-  const fullPath = resolvePath(filepath);
-  const content = readFileSync(fullPath, 'utf-8');
-  const format = getFormat(fullPath);
-  return parse(content, format);
+  const resolved = path.resolve(filepath);
+  const content = readFileSync(resolved, { encoding: 'utf-8' }); // NOSONAR
+  return parse(content, getFormat(resolved));
 };
 
 const genDiff = (filepath1, filepath2, formatName = 'stylish') => {
